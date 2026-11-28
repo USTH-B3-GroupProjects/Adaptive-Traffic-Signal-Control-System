@@ -4,7 +4,7 @@ from pathlib import Path
 
 from stable_baselines3 import PPO
 
-from .artifacts import ROOT, empty_directory, output_path, write_csv
+from .artifacts import ROOT, artifact_seed, empty_directory, output_path, write_csv
 from .gym_env import TrafficSignalEnv
 from .metrics import SCENARIOS, HELD_OUT_SEEDS, METRICS, episode_summary, aggregate_episodes
 
@@ -41,8 +41,12 @@ def main():
         parser.error('Evaluation seeds must be nonnegative and unique')
     if not args.model.is_file():
         parser.error(f'Model not found: {args.model}')
+    model_seed = artifact_seed(args.model, 'models')
+    output_seed = artifact_seed(args.output_dir, 'evaluation')
+    if model_seed is None or model_seed != output_seed or any(seed == model_seed for seed in seeds):
+        parser.error('Model/output must share a seed, and evaluation seeds must be held out')
     if args.model.resolve() != output_path(args.model):
-        parser.error('V2 evaluator requires a seed100 artifact')
+        parser.error('Model must stay inside its per-seed model directory')
     output = empty_directory(args.output_dir)
     model = PPO.load(args.model, device='cuda')
     if model.observation_space.shape != (12,):

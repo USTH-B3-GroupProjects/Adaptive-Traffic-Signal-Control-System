@@ -1,0 +1,33 @@
+{
+  "training_seed": 200,
+  "actual_timesteps": 5760,
+  "rollouts": 2,
+  "completed_training_episodes": 8,
+  "validation_seed": 999,
+  "validation_evaluations": 1,
+  "validation_episodes": 4,
+  "held_out_seeds": [
+    201
+  ],
+  "evaluation_scenarios": 4,
+  "summary_rows": 16,
+  "checkpoint_callback": true,
+  "eval_callback": true,
+  "report_and_plot": true,
+  "status": "passed",
+  "timings": {
+    "fixed_time_low_seed201": 31.757250999915414,
+    "fixed_time_medium_seed201": 48.49996129993815,
+    "fixed_time_high_seed201": 127.07316759997047,
+    "fixed_time_imbalance_seed201": 224.9955896999454,
+    "rule_based_low_seed201": 25.969390199985355,
+    "rule_based_medium_seed201": 42.143833599984646,
+    "rule_based_high_seed201": 95.73829130001832,
+    "rule_based_imbalance_seed201": 78.77335260005202,
+    "drl_training": 1458.6594296999974,
+    "drl_evaluation_best": 441.50911069998983,
+    "drl_evaluation_final": 435.8076822999865,
+    "pipeline_through_evaluation": 3010.931659199996
+  },
+  "completion_check": "rerun after correcting dry-run plot path validation"
+}

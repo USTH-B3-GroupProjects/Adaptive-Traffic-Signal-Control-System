@@ -1,18 +1,55 @@
 """V2 output boundaries: historical artifacts must never be overwritten."""
 from pathlib import Path
 import csv
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT_ROOTS = tuple(ROOT / p for p in (
-    'models/seed100', 'evaluation/seed100', 'results/seed100', 'runs/ppo_seed100'))
 REPORT = ROOT / 'results/comparison_result/drl_seed100_v2_report.md'
+
+
+def output_roots(seed):
+    return tuple(ROOT / p for p in (
+        f'models/seed{seed}', f'evaluation/seed{seed}',
+        f'results/seed{seed}', f'runs/ppo_seed{seed}'))
+
+
+def artifact_seed(path, category):
+    path = Path(path).resolve()
+    try:
+        relative = path.relative_to(ROOT)
+    except ValueError:
+        return None
+    parts = relative.parts
+    if category in ('models', 'evaluation', 'results') and len(parts) >= 2 and parts[0] == category:
+        match = re.fullmatch(r'seed(\d+)(?:_eval_[0-9]+(?:_[0-9]+)*)?', parts[1])
+        return int(match.group(1)) if match else None
+    if category == 'runs' and len(parts) >= 2 and parts[0] == 'runs':
+        match = re.fullmatch(r'ppo_seed(\d+)', parts[1])
+        return int(match.group(1)) if match else None
+    if len(parts) >= 4 and parts[0] == 'results':
+        match = re.fullmatch(r'seed(\d+)', parts[1])
+        if match and parts[2].startswith('_') and parts[3] == category:
+            return int(match.group(1))
+    return None
 
 
 def output_path(path):
     path = Path(path).resolve()
-    if path != REPORT and not any(path == p or p in path.parents for p in OUTPUT_ROOTS):
-        raise ValueError(f'V2 output must stay in seed100 directories: {path}')
-    return path
+    if path == REPORT:
+        return path
+    for category in ('models', 'evaluation', 'results', 'runs'):
+        seed = artifact_seed(path, category)
+        if seed is None or seed in (107, 710):
+            continue
+        relative = path.relative_to(ROOT)
+        root_name = relative.parts[1]
+        normal_root_name = f'ppo_seed{seed}' if category == 'runs' else f'seed{seed}'
+        if root_name != normal_root_name and seed in (100, 107, 710):
+            continue
+        root = ROOT / category / root_name
+        if path == root or root in path.parents:
+            return path
+    raise ValueError(f'V2 output must stay in a per-seed artifact directory: {path}')
 
 
 def empty_directory(path):

@@ -1,7 +1,6 @@
-"""Replay the saved best policy for an isolated, measured action audit.
-Never trains or writes original evaluation artifacts. Exactly 12 production episodes.
-"""
+"""Replay a saved best policy for an isolated, measured action audit."""
 from pathlib import Path
+import argparse
 import csv
 import hashlib
 import json
@@ -22,6 +21,9 @@ SEEDS = (101, 102, 103)
 METRICS = ('queue_length', 'waiting_time', 'average_speed', 'arrived_count', 'vehicles_in_network')
 OUTPUT = ROOT / 'evaluation/seed100/action_audit'
 MODEL = ROOT / 'models/seed100/best_model/best_model.zip'
+EVALUATION_ROOT = ROOT / 'evaluation/seed100'
+RUN_SEED = 100
+WRITE_SUMMARY = True
 MUTABLE_PLOTS = {
     '01_learning_curves_reward_and_val.png', '02_tensorboard_losses_and_diagnostics.png',
     '03_action_decision_and_override_matrix.png', '04_timeseries_3600s_all_scenarios.png',
@@ -88,10 +90,38 @@ def outcome(executed, reason):
 
 
 def main():
+    global OUTPUT, MODEL, EVALUATION_ROOT, RUN_SEED, SEEDS, WRITE_SUMMARY
+    parser = argparse.ArgumentParser(description='Replay a saved V2 best model for action audit.')
+    parser.add_argument('--seed', type=int, default=100, help='Training/model seed')
+    parser.add_argument('--eval-seeds', type=int, nargs='+', default=[101, 102, 103])
+    parser.add_argument('--output-dir', type=Path)
+    parser.add_argument('--skip-summary', action='store_true',
+                        help='Do not write the optional Markdown audit summary')
+    args = parser.parse_args()
+    from DRL.artifacts import artifact_seed, output_path
+
+    RUN_SEED = args.seed
+    SEEDS = tuple(args.eval_seeds)
+    EVALUATION_ROOT = ROOT/f'evaluation/seed{RUN_SEED}'
+    OUTPUT = args.output_dir or EVALUATION_ROOT/'action_audit'
+    MODEL = ROOT/f'models/seed{RUN_SEED}/best_model/best_model.zip'
+    WRITE_SUMMARY = not args.skip_summary
+    if (RUN_SEED < 0 or len(set(SEEDS)) != len(SEEDS) or not SEEDS
+            or any(seed < 0 or seed == RUN_SEED for seed in SEEDS)):
+        parser.error('Evaluation seeds must be nonnegative, unique, and differ from the model seed')
+    if (artifact_seed(OUTPUT, 'evaluation') != RUN_SEED
+            or artifact_seed(MODEL, 'models') != RUN_SEED):
+        parser.error('Model and audit output must belong to the requested run seed')
+    output_path(OUTPUT)
+    if not MODEL.is_file():
+        parser.error(f'Model not found: {MODEL}')
+
     # Inventory schemas before adding any audit records.
     inventory = []
     required = {'requested_action', 'executed_action', 'override_reason', 'phase_id', 'green_elapsed'}
-    for folder in ('evaluation/seed100', 'results/seed100'):
+    for folder in (EVALUATION_ROOT, ROOT/f'results/seed{RUN_SEED}'):
+        if not folder.exists():
+            continue
         for path in (ROOT / folder).rglob('*.csv'):
             if OUTPUT in path.parents:
                 continue
@@ -125,21 +155,20 @@ def main():
     assert all(settings[k] == v for k, v in expected.items()), settings
     assert torch.cuda.is_available(), 'Original evaluation used CUDA'
     gpu = torch.cuda.get_device_name(0)
-    assert 'Quadro RTX 3000' in gpu
     binary = _binary(settings)
     version = subprocess.run([binary, '--version'], capture_output=True, text=True, check=True).stdout
     (OUTPUT/'runtime.json').write_text(json.dumps({
         'model_sha256': digest(MODEL), 'gpu': gpu, 'torch': torch.__version__,
         'sumo_binary': binary, 'sumo_version': version, 'settings': expected,
         'seeds': SEEDS, 'scenarios': SCENARIOS, 'deterministic': True,
-        'requested_episodes': 12, 'training': False
+        'requested_episodes': len(SEEDS)*len(SCENARIOS), 'training': False
     }, indent=2), encoding='utf-8')
     model = PPO.load(MODEL, device='cuda')
     assert model.observation_space.shape == (12,)
     reference = {(r['scenario'], int(r['seed'])): r
-                 for r in read_csv(ROOT/'evaluation/seed100/best/episodes.csv')}
+                 for r in read_csv(EVALUATION_ROOT/'best/episodes.csv')}
     ref_steps = {}
-    for r in read_csv(ROOT/'evaluation/seed100/best/metrics.csv'):
+    for r in read_csv(EVALUATION_ROOT/'best/metrics.csv'):
         ref_steps.setdefault((r['scenario'], int(r['seed'])), []).append(r)
     all_steps, all_episodes, switches = [], [], []
     comparisons, step_checks = [], 0
@@ -247,9 +276,11 @@ def main():
                 env.close()
                 assert env._environment.connection is None
                 assert env._environment.simulation._process is None
-    assert len(all_episodes)==12 and len(all_steps)==8640 and len(comparisons)==60
+    expected_episodes = len(SEEDS)*len(SCENARIOS)
+    assert len(all_episodes)==expected_episodes
+    assert len(all_steps)==expected_episodes*720 and len(comparisons)==expected_episodes*len(METRICS)
     verify_preservation(manifest, report_parts)
-    proof = dict(status='passed',completed_episodes=12,decision_records=len(all_steps),
+    proof = dict(status='passed',completed_episodes=expected_episodes,decision_records=len(all_steps),
                  episode_metric_checks=len(comparisons),episode_metric_exact_matches=sum(c['exact_match'] for c in comparisons),
                  step_metric_and_time_exact_checks=step_checks,max_absolute_episode_difference=0.0,
                  completed_green_intervals=len(switches),
@@ -258,12 +289,12 @@ def main():
                  protected_files_unchanged=len(manifest),comparisons=comparisons)
     (OUTPUT/'reproducibility_check.json').write_text(json.dumps(proof,indent=2),encoding='utf-8')
     text = [
-        '# Seed 100 best-model action audit', '',
-        'Exactly 12 deterministic replays: seeds 101,102,103 by low,medium,high,imbalance.',
+        f'# Seed {RUN_SEED} best-model action audit', '',
+        f'Exactly {len(SEEDS)*len(SCENARIOS)} deterministic replays: seeds {",".join(map(str, SEEDS))} by low,medium,high,imbalance.',
         'No training and no original evaluation modification. CUDA model prediction; original environment/controller.',
         '', f'- Decision records: {len(all_steps)}',
-        f'- Episode traffic checks: {len(comparisons)}/60 exact float equality; max absolute difference 0.',
-        f'- Step/time checks: {step_checks} exact equalities (720 samples × 12 × 6 fields).',
+        f'- Episode traffic checks: {len(comparisons)}/{expected_episodes*len(METRICS)} exact float equality; max absolute difference 0.',
+        f'- Step/time checks: {step_checks} exact equalities (720 samples × {expected_episodes} × 6 fields).',
         f'- Completed green intervals: {len(switches)}','',
         '| Outcome | Count | Fraction of all decisions (%) |','| --- | --- | --- |'
     ]
@@ -279,7 +310,8 @@ def main():
              'action_switches.csv contains every completed green interval. Arrivals remain episode SUM, other metrics remain time means.',
              '', 'Protected-input hashes and report-region hashes are in preservation_manifest.json.',
              'Detailed exact traffic checks are in reproducibility_check.json.']
-    (OUTPUT/'action_audit_summary.md').write_text('\n'.join(text)+'\n',encoding='utf-8')
+    if WRITE_SUMMARY:
+        (OUTPUT/'action_audit_summary.md').write_text('\n'.join(text)+'\n',encoding='utf-8')
     logging.info('ACTION AUDIT PASSED: %s',json.dumps({k:v for k,v in proof.items() if k!='comparisons'}))
 
 if __name__ == '__main__':

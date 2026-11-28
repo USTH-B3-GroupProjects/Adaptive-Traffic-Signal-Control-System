@@ -1,0 +1,2 @@
+method,scenario,seed,queue_length,waiting_time,average_speed,arrived_count,vehicles_in_network,samples,end_time
+rule_based,imbalance,203,22.941666666666666,319.7915277777778,4.602509244341434,4119,91.7625,720,3600.0

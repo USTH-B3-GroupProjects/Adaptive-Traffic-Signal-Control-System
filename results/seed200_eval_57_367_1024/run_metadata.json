@@ -1,0 +1,33 @@
+{
+  "training_seed": 200,
+  "evaluation_seeds": [
+    57,
+    367,
+    1024
+  ],
+  "settings": {
+    "simulation_step": 0.1,
+    "decision_interval": 5,
+    "min_green": 15,
+    "max_green": 75,
+    "yellow_time": 3,
+    "all_red_time": 3,
+    "gui": false,
+    "max_episode_seconds": null,
+    "sumo_binary": null,
+    "seed": null
+  },
+  "reused_baselines": [
+    "fixed_time",
+    "rule_based"
+  ],
+  "baseline_source": "evaluation\\seed100_eval_57_367_1024",
+  "comparison_methods": [
+    "fixed_time",
+    "rule_based",
+    "drl_ppo_seed100",
+    "drl_ppo_seed200"
+  ],
+  "summary_episode_count": 48,
+  "model": "models\\seed200\\best_model\\best_model.zip"
+}

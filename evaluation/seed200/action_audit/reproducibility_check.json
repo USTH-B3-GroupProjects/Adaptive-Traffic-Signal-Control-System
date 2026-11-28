@@ -1,0 +1,506 @@
+{
+  "status": "passed",
+  "completed_episodes": 12,
+  "decision_records": 8640,
+  "episode_metric_checks": 60,
+  "episode_metric_exact_matches": 60,
+  "step_metric_and_time_exact_checks": 51840,
+  "max_absolute_episode_difference": 0.0,
+  "completed_green_intervals": 1500,
+  "outcome_counts": {
+    "KEEP": 1806,
+    "blocked_min_green": 3838,
+    "SWITCH": 1402,
+    "transition_noop": 1496,
+    "forced_max_green": 98
+  },
+  "request_override_counts": {
+    "startup_phase": 12,
+    "min_green": 3838,
+    "no_override": 3294,
+    "in_transition": 1496
+  },
+  "protected_files_unchanged": 237,
+  "comparisons": [
+    {
+      "scenario": "low",
+      "seed": 201,
+      "metric": "queue_length",
+      "actual": 2.6319444444444446,
+      "reference": 2.6319444444444446,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 201,
+      "metric": "waiting_time",
+      "actual": 24.867361111111112,
+      "reference": 24.867361111111112,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 201,
+      "metric": "average_speed",
+      "actual": 8.112294075246272,
+      "reference": 8.112294075246272,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 201,
+      "metric": "arrived_count",
+      "actual": 1215.0,
+      "reference": 1215.0,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 201,
+      "metric": "vehicles_in_network",
+      "actual": 17.630555555555556,
+      "reference": 17.630555555555556,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 201,
+      "metric": "queue_length",
+      "actual": 6.951388888888889,
+      "reference": 6.951388888888889,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 201,
+      "metric": "waiting_time",
+      "actual": 66.12166666666667,
+      "reference": 66.12166666666667,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 201,
+      "metric": "average_speed",
+      "actual": 7.567135052201255,
+      "reference": 7.567135052201255,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 201,
+      "metric": "arrived_count",
+      "actual": 2973.0,
+      "reference": 2973.0,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 201,
+      "metric": "vehicles_in_network",
+      "actual": 45.72361111111111,
+      "reference": 45.72361111111111,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 201,
+      "metric": "queue_length",
+      "actual": 29.358333333333334,
+      "reference": 29.358333333333334,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 201,
+      "metric": "waiting_time",
+      "actual": 343.21333333333337,
+      "reference": 343.21333333333337,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 201,
+      "metric": "average_speed",
+      "actual": 4.805100663840088,
+      "reference": 4.805100663840088,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 201,
+      "metric": "arrived_count",
+      "actual": 5299.0,
+      "reference": 5299.0,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 201,
+      "metric": "vehicles_in_network",
+      "actual": 114.27916666666667,
+      "reference": 114.27916666666667,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 201,
+      "metric": "queue_length",
+      "actual": 16.041666666666668,
+      "reference": 16.041666666666668,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 201,
+      "metric": "waiting_time",
+      "actual": 285.47597222222225,
+      "reference": 285.47597222222225,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 201,
+      "metric": "average_speed",
+      "actual": 5.820958014600655,
+      "reference": 5.820958014600655,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 201,
+      "metric": "arrived_count",
+      "actual": 4125.0,
+      "reference": 4125.0,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 201,
+      "metric": "vehicles_in_network",
+      "actual": 77.70694444444445,
+      "reference": 77.70694444444445,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 202,
+      "metric": "queue_length",
+      "actual": 2.575,
+      "reference": 2.575,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 202,
+      "metric": "waiting_time",
+      "actual": 24.78013888888889,
+      "reference": 24.78013888888889,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 202,
+      "metric": "average_speed",
+      "actual": 8.088887839732665,
+      "reference": 8.088887839732665,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 202,
+      "metric": "arrived_count",
+      "actual": 1191.0,
+      "reference": 1191.0,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 202,
+      "metric": "vehicles_in_network",
+      "actual": 17.341666666666665,
+      "reference": 17.341666666666665,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 202,
+      "metric": "queue_length",
+      "actual": 7.180555555555555,
+      "reference": 7.180555555555555,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 202,
+      "metric": "waiting_time",
+      "actual": 71.14861111111111,
+      "reference": 71.14861111111111,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 202,
+      "metric": "average_speed",
+      "actual": 7.532898109998601,
+      "reference": 7.532898109998601,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 202,
+      "metric": "arrived_count",
+      "actual": 2992.0,
+      "reference": 2992.0,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 202,
+      "metric": "vehicles_in_network",
+      "actual": 46.352777777777774,
+      "reference": 46.352777777777774,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 202,
+      "metric": "queue_length",
+      "actual": 28.145833333333332,
+      "reference": 28.145833333333332,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 202,
+      "metric": "waiting_time",
+      "actual": 333.10180555555553,
+      "reference": 333.10180555555553,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 202,
+      "metric": "average_speed",
+      "actual": 4.884909119851011,
+      "reference": 4.884909119851011,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 202,
+      "metric": "arrived_count",
+      "actual": 5252.0,
+      "reference": 5252.0,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 202,
+      "metric": "vehicles_in_network",
+      "actual": 110.36805555555556,
+      "reference": 110.36805555555556,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 202,
+      "metric": "queue_length",
+      "actual": 20.022222222222222,
+      "reference": 20.022222222222222,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 202,
+      "metric": "waiting_time",
+      "actual": 334.3011111111111,
+      "reference": 334.3011111111111,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 202,
+      "metric": "average_speed",
+      "actual": 5.195291010061194,
+      "reference": 5.195291010061194,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 202,
+      "metric": "arrived_count",
+      "actual": 4129.0,
+      "reference": 4129.0,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 202,
+      "metric": "vehicles_in_network",
+      "actual": 84.34583333333333,
+      "reference": 84.34583333333333,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 203,
+      "metric": "queue_length",
+      "actual": 2.473611111111111,
+      "reference": 2.473611111111111,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 203,
+      "metric": "waiting_time",
+      "actual": 23.544722222222223,
+      "reference": 23.544722222222223,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 203,
+      "metric": "average_speed",
+      "actual": 8.103658313962741,
+      "reference": 8.103658313962741,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 203,
+      "metric": "arrived_count",
+      "actual": 1165.0,
+      "reference": 1165.0,
+      "exact_match": true
+    },
+    {
+      "scenario": "low",
+      "seed": 203,
+      "metric": "vehicles_in_network",
+      "actual": 16.969444444444445,
+      "reference": 16.969444444444445,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 203,
+      "metric": "queue_length",
+      "actual": 6.8694444444444445,
+      "reference": 6.8694444444444445,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 203,
+      "metric": "waiting_time",
+      "actual": 66.16541666666666,
+      "reference": 66.16541666666666,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 203,
+      "metric": "average_speed",
+      "actual": 7.494985753485845,
+      "reference": 7.494985753485845,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 203,
+      "metric": "arrived_count",
+      "actual": 2929.0,
+      "reference": 2929.0,
+      "exact_match": true
+    },
+    {
+      "scenario": "medium",
+      "seed": 203,
+      "metric": "vehicles_in_network",
+      "actual": 45.294444444444444,
+      "reference": 45.294444444444444,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 203,
+      "metric": "queue_length",
+      "actual": 29.15277777777778,
+      "reference": 29.15277777777778,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 203,
+      "metric": "waiting_time",
+      "actual": 351.52222222222224,
+      "reference": 351.52222222222224,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 203,
+      "metric": "average_speed",
+      "actual": 4.769087172983546,
+      "reference": 4.769087172983546,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 203,
+      "metric": "arrived_count",
+      "actual": 5269.0,
+      "reference": 5269.0,
+      "exact_match": true
+    },
+    {
+      "scenario": "high",
+      "seed": 203,
+      "metric": "vehicles_in_network",
+      "actual": 113.45,
+      "reference": 113.45,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 203,
+      "metric": "queue_length",
+      "actual": 18.165277777777778,
+      "reference": 18.165277777777778,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 203,
+      "metric": "waiting_time",
+      "actual": 315.1936111111111,
+      "reference": 315.1936111111111,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 203,
+      "metric": "average_speed",
+      "actual": 5.533829185139052,
+      "reference": 5.533829185139052,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 203,
+      "metric": "arrived_count",
+      "actual": 4105.0,
+      "reference": 4105.0,
+      "exact_match": true
+    },
+    {
+      "scenario": "imbalance",
+      "seed": 203,
+      "metric": "vehicles_in_network",
+      "actual": 80.9125,
+      "reference": 80.9125,
+      "exact_match": true
+    }
+  ]
+}

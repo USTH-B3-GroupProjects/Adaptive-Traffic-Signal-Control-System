@@ -9,7 +9,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
-from DRL.artifacts import ROOT, REPORT, output_path, write_csv
+from DRL.artifacts import ROOT, REPORT, artifact_seed, output_path, write_csv
 from DRL.metrics import SCENARIOS, METRICS, aggregate_episodes, episode_summary
 
 METHODS = ('fixed_time', 'rule_based', 'drl_ppo', 'drl_ppo_final')
@@ -74,20 +74,21 @@ def comparison_plot(summary, output):
     plt.close(fig)
 
 
-def build_report(summary, metadata, timings, seeds, dry_run=False):
+def build_report(summary, metadata, timings, seeds, dry_run=False, plot_link=None):
     lookup = {(r['method'], r['scenario']): r for r in summary}
+    training_seed = metadata['seed']
     def cell(method, scenario, metric):
         row = lookup[method, scenario]
         return f'{row[metric+"_mean"]:.2f} ± {row[metric+"_std"]:.2f}'
     lines = [
-        '# DRL Seed100 — V2 experimental report',
+        f'# DRL Seed{training_seed} — V2 experimental report',
         '',
         '**DRY-RUN / PREFLIGHT ONLY — not a 600k experiment.**' if dry_run else
-        '**Completed V2 seed100 experiment; results below are measured artifacts.**',
+        f'**Completed V2 seed{training_seed} experiment; results below are measured artifacts.**',
         '',
         '## Configuration and execution',
         '',
-        f'- Training seed: 100; requested/actual steps: {metadata["requested_timesteps"]:,} / {metadata["actual_timesteps"]:,}.',
+        f'- Training seed: {training_seed}; requested/actual steps: {metadata["requested_timesteps"]:,} / {metadata["actual_timesteps"]:,}.',
         f'- GPU: {metadata["gpu"]}; fixed validation seed999; held-out evaluation seeds: {list(seeds)}.',
         '- Training seeds sampled only from [1000,999999]; shuffled cycles cover all four scenarios.',
         '- 12D directional observations clipped to [0,1]; MLP actor/critic [128,128].',
@@ -113,7 +114,7 @@ def build_report(summary, metadata, timings, seeds, dry_run=False):
         for metric in METRICS:
             lines.append('| '+scenario+' | '+metric+' | '+
                          ' | '.join(cell(m, scenario, metric) for m in METHODS)+' |')
-    lines += ['', '![V2 comparison](../seed100/plots/seed100_baseline_comparison.png)',
+    lines += ['', f'![V2 comparison]({plot_link or "../seed100/plots/seed100_baseline_comparison.png"})',
               '', '## Historical V1 → V2 context', '',
               'Descriptive comparison only: V1 used different timing (min green30s), unmatched traffic seeds,',
               'and faulty arrivals/speed definitions. Do not attribute changes solely to the neural network.',
@@ -149,25 +150,37 @@ def main():
     parser.add_argument('--output', type=Path, default=REPORT)
     parser.add_argument('--seeds', type=int, nargs='+', default=[101, 102, 103])
     parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--skip-report', action='store_true',
+                        help='Write only episode/summary CSVs and the comparison plot')
     args = parser.parse_args()
     result_dir = output_path(args.result_dir)
     output = output_path(args.output)
+    seed = artifact_seed(result_dir, 'results')
+    output_seed = 100 if output == REPORT else artifact_seed(output, 'results')
+    if (seed is None or seed != artifact_seed(args.evaluation_root, 'evaluation')
+            or seed != artifact_seed(args.model_root, 'models')
+            or seed != output_seed):
+        parser.error('Evaluation, model, result, and report paths must belong to one per-seed run')
     if output.exists():
         raise FileExistsError(f'Refusing to overwrite report: {output}')
     episodes = load_episodes(args.evaluation_root, args.seeds)
     summary = aggregate_episodes(episodes)
     write_csv(result_dir/'episodes.csv', episodes)
     write_csv(result_dir/'summary_final.csv', summary)
-    plot = result_dir/'plots/seed100_baseline_comparison.png'
+    plot = result_dir/'plots'/f'seed{seed}_baseline_comparison.png'
     comparison_plot(summary, plot)
+    if args.skip_report:
+        print(f'Generated V2 summary and plot; Markdown skipped: {result_dir}', flush=True)
+        return
     metadata = json.loads((args.model_root/'training_metadata.json').read_text())
+    if metadata.get('seed') != seed:
+        raise ValueError(f'Training metadata seed does not match output path: {seed}')
     timings = json.loads((result_dir/'pipeline_timings.json').read_text())
     output.parent.mkdir(parents=True, exist_ok=True)
     # Use a relative plot link for dry-run paths as well.
     import os
-    report = build_report(summary, metadata, timings, args.seeds, args.dry_run)
-    report = report.replace('../seed100/plots/seed100_baseline_comparison.png',
-                            Path(os.path.relpath(plot, output.parent)).as_posix())
+    report = build_report(summary, metadata, timings, args.seeds, args.dry_run,
+                          Path(os.path.relpath(plot, output.parent)).as_posix())
     with output.open('x', encoding='utf-8') as stream:
         stream.write(report)
     print(f'Generated V2 summary, plot, report: {output}', flush=True)

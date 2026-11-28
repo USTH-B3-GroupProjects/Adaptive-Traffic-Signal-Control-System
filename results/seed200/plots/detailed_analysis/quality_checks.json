@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "training_seed": 200,
+  "eval_seeds": [
+    201,
+    202,
+    203
+  ],
+  "files": [
+    {
+      "file": "01_learning_curves_reward_and_val.png",
+      "bytes": 365035
+    },
+    {
+      "file": "02_tensorboard_losses_and_diagnostics.png",
+      "bytes": 1154537
+    },
+    {
+      "file": "03_action_decision_and_override_matrix.png",
+      "bytes": 332219
+    },
+    {
+      "file": "04_timeseries_3600s_all_scenarios.png",
+      "bytes": 5817685
+    },
+    {
+      "file": "05_per_seed_breakdown_201_202_203.png",
+      "bytes": 560332
+    },
+    {
+      "file": "06_ppo_best_vs_final_stability.png",
+      "bytes": 439014
+    },
+    {
+      "file": "07_v1_to_v2_progression_comparison.png",
+      "bytes": 299683
+    }
+  ],
+  "count": 7,
+  "min_bytes": 299683
+}

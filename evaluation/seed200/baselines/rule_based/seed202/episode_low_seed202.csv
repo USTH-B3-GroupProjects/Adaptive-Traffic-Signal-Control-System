@@ -1,0 +1,2 @@
+method,scenario,seed,queue_length,waiting_time,average_speed,arrived_count,vehicles_in_network,samples,end_time
+rule_based,low,202,2.486111111111111,23.252083333333335,8.185018205240102,1189,17.219444444444445,720,3600.0

@@ -1,0 +1,2 @@
+method,scenario,seed,queue_length,waiting_time,average_speed,arrived_count,vehicles_in_network,samples,end_time
+fixed_time,medium,202,12.605555555555556,235.73375,6.184097642568103,2983,53.025,720,3600.0

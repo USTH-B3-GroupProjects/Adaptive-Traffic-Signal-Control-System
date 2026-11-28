@@ -1,0 +1,2 @@
+method,scenario,seed,queue_length,waiting_time,average_speed,arrived_count,vehicles_in_network,samples,end_time
+drl_ppo_seed200,imbalance,367,20.2375,340.3375,5.263271518533483,4117.0,83.98055555555555,720,3600.0

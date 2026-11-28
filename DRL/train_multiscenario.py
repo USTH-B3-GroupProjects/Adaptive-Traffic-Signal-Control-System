@@ -13,9 +13,9 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import CheckpointCallback, EvalCallback
 from stable_baselines3.common.monitor import Monitor
 
-from .artifacts import ROOT, empty_directory, output_path
+from .artifacts import ROOT, artifact_seed, empty_directory, output_path
 from .gym_env import TrafficSignalEnv
-from .metrics import SCENARIOS
+from .metrics import HELD_OUT_SEEDS, SCENARIOS
 
 N_STEPS = 2880
 VAL_SEED = 999
@@ -127,6 +127,7 @@ class FourScenarioEvalCallback(EvalCallback):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--seed', type=int, default=100)
+    parser.add_argument('--eval-seeds', type=int, nargs='+', default=list(HELD_OUT_SEEDS))
     parser.add_argument('--timesteps', type=int, default=600000)
     parser.add_argument('--device', choices=('cuda',), default='cuda')
     parser.add_argument('--model-root', type=Path, default=ROOT/'models/seed100')
@@ -135,11 +136,18 @@ def main():
     parser.add_argument('--checkpoint-freq', type=int, default=28800)
     parser.add_argument('--eval-freq', type=int, default=28800)
     args = parser.parse_args()
-    if args.seed != 100 or args.timesteps <= 0:
-        parser.error('V2 pipeline uses training seed100 and a positive budget')
+    if args.seed < 0 or args.timesteps <= 0:
+        parser.error('Training seed must be nonnegative and the budget positive')
+    if (not args.eval_seeds or len(set(args.eval_seeds)) != len(args.eval_seeds)
+            or any(seed < 0 or seed == args.seed for seed in args.eval_seeds)):
+        parser.error('Evaluation seeds must be nonnegative, unique, and differ from the training seed')
     if min(args.eval_freq, args.checkpoint_freq) <= 0 or args.eval_freq > args.timesteps:
         parser.error('Callback frequencies must be positive and evaluation must occur during training')
     gpu = require_cuda()
+    if (artifact_seed(args.model_root, 'models') != args.seed
+            or artifact_seed(args.log_dir, 'runs') != args.seed
+            or artifact_seed(args.validation_dir, 'evaluation') != args.seed):
+        parser.error('Model, run, and validation paths must belong to the training seed')
     model_root = empty_directory(args.model_root)
     log_dir = empty_directory(args.log_dir)
     validation_dir = empty_directory(args.validation_dir)
@@ -153,7 +161,7 @@ def main():
     try:
         callbacks = [
             CheckpointCallback(save_freq=args.checkpoint_freq,
-                               save_path=str(checkpoint_dir), name_prefix='ppo_seed100'),
+                               save_path=str(checkpoint_dir), name_prefix=f'ppo_seed{args.seed}'),
             FourScenarioEvalCallback(validation, n_eval_episodes=4, eval_freq=args.eval_freq,
                                      deterministic=True, best_model_save_path=str(best_dir),
                                      log_path=str(validation_dir)),
@@ -171,7 +179,8 @@ def main():
             device='cuda', seed=args.seed, verbose=1, tensorboard_log=str(log_dir),
         )
         model.learn(total_timesteps=args.timesteps, callback=callbacks)
-        model.save(str(output_path(model_root/'ppo_seed100_final.zip')))
+        final_model_name = 'ppo_seed100_final.zip' if args.seed == 100 else 'final_model.zip'
+        model.save(str(output_path(model_root/final_model_name)))
         if not (best_dir/'best_model.zip').is_file():
             raise RuntimeError('Validation never produced best_model.zip')
         with (log_dir/'train.monitor.csv').open(encoding='utf-8') as stream:
@@ -181,7 +190,7 @@ def main():
                         actual_timesteps=model.num_timesteps, n_steps=N_STEPS,
                         expected_rollouts=math.ceil(args.timesteps/N_STEPS),
                         completed_training_episodes=len(completed_episodes),
-                        validation_seed=VAL_SEED, held_out_seeds=[101, 102, 103], gpu=gpu,
+                        validation_seed=VAL_SEED, held_out_seeds=args.eval_seeds, gpu=gpu,
                         observation_shape=[12], training_seed_range=[1000, 999999],
                         best_selection='maximum four-scenario mean validation reward',
                         learning_rate_start=3e-4, learning_rate_end=1e-5)

@@ -7,7 +7,7 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from DRL.artifacts import ROOT, output_path
+from DRL.artifacts import ROOT, artifact_seed, output_path
 from DRL.artifacts import write_csv
 from DRL.core.environment import Environment
 from DRL.gym_env import TrafficSignalEnv
@@ -121,6 +121,16 @@ class V2Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 output_path(ROOT/path)
 
+    def test_seed200_paths_are_isolated_and_v1_roots_remain_protected(self):
+        for path in ('models/seed200/best_model/model.zip',
+                     'evaluation/seed200/best/metrics.csv',
+                     'results/seed200/pipeline.log', 'runs/ppo_seed200/train.monitor.csv'):
+            self.assertEqual(output_path(ROOT/path), (ROOT/path).resolve())
+        with self.assertRaises(ValueError):
+            output_path(ROOT/'evaluation/seed107/new.csv')
+        self.assertEqual(
+            artifact_seed(ROOT/'results/seed200/_dry_run_test/models', 'models'), 200)
+
     def test_arrivals_are_summed_across_substeps(self):
         ticks = [0]
         api = SimpleNamespace(getTime=lambda: ticks[0]/10,
@@ -185,7 +195,8 @@ class V2Tests(unittest.TestCase):
                 if all_rows:
                     write_csv(evaluation/('best' if method == 'drl_ppo' else 'final')/'metrics.csv', all_rows)
             (models/'training_metadata.json').write_text(json.dumps(dict(
-                requested_timesteps=5760, actual_timesteps=5760, gpu='fixture only')))
+                seed=100, requested_timesteps=5760,
+                actual_timesteps=5760, gpu='fixture only')))
             (results/'pipeline_timings.json').write_text('{}')
             report = results/'report.md'
             with patch('sys.argv', ['generate_final_report.py', '--evaluation-root', str(evaluation),

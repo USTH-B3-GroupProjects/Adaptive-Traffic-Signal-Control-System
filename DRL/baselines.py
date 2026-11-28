@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from .artifacts import ROOT, output_path, write_csv
+from .artifacts import ROOT, artifact_seed, output_path, write_csv
 from .core.environment import Environment
 from .core.scenario_loader import ScenarioLoader, load_settings
 from .core.simulation import Simulation
@@ -78,7 +78,11 @@ def main(method):
     parser.add_argument('--seed', type=int, required=True)
     parser.add_argument('--output-dir', type=Path)
     args = parser.parse_args()
-    output = output_path(args.output_dir or ROOT/f'evaluation/seed100/baselines/{method}/seed{args.seed}')
+    output_dir = args.output_dir or ROOT/f'evaluation/seed100/baselines/{method}/seed{args.seed}'
+    if (args.seed < 0 or artifact_seed(output_dir, 'evaluation') is None
+            or Path(output_dir).name != f'seed{args.seed}'):
+        parser.error('Baseline output must be an evaluation artifact for the requested seed')
+    output = output_path(output_dir)
     print(f'START {method} {args.scenario} SUMO seed={args.seed}', flush=True)
     rows = (fixed_episode if method == 'fixed_time' else rule_episode)(args.scenario, args.seed)
     stem = f'{args.scenario}_seed{args.seed}'

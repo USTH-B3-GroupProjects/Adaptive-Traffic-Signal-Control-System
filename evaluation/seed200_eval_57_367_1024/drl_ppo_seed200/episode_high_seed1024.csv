@@ -1,0 +1,2 @@
+method,scenario,seed,queue_length,waiting_time,average_speed,arrived_count,vehicles_in_network,samples,end_time
+drl_ppo_seed200,high,1024,33.227777777777774,404.3284722222222,4.446246944419281,5407.0,122.07916666666667,720,3600.0
