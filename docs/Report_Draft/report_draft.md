@@ -64,7 +64,7 @@ The following terms describe the signal phase and their organization. The corres
 | All-red clearance | A transition interval during which all controlled movements receive red signals, allowing vehicles already in the intersection to clear before the next green group is served | Phases 3 and 7 provide 3-second all-red clearance intervals |
 | Signal cycle | A complete sequence of signal phases, from the start of a particular phase until that phase starts again | The FT program repeats phases 0 - 7, with a total cycle duration of 114 seconds |
 
-A green group does not necessarily correspond to a single signal phase (e.g. phases 0 and 1 both serve the nS group, although they are represented as separate phases in SUMO)
+A green group does not necessarily correspond to a single signal phase (e.g. phases 0 and 1 both serve the NS group, although they are represented as separate phases in SUMO)
 
 The all-red clearance is different from the total red time of an individual movement, which includes the time during which other groups are served.
 
@@ -101,6 +101,7 @@ These approaches are compared to identify the most suitable controller for each 
 The fixed-time controller utilized a static signal program that was loaded in SUMO, which means that the phase sequence and durations were predetermined and were not adjusted in response to traffic conditions. Before the evaluation, the program verified that each selected traffic light system (TLS) was operating under a static program. The fixed-time controller served as a baseline for comparison against the adaptive controllers. The static signal program for the simple four-way intersection was configured as follows:
 
 [caption] Fixed-time signal phases at the simple four-way intersection
+
 | Phase index | Signal stage | Duration (s) |
 |---|---|---|
 | 0 | NS initial green | 3 |
@@ -124,6 +125,7 @@ Unlike the fixed-time controller, which used predetermined phase durations, the 
 For the simple four-way intersection, the controller grouped the approaches into two main groups: North-South (NS) and East-West (EW). Each approach had two incoming lanes; the total number of halting vehicles was summed within each group. Then, the controller applied the following rules in order:
 
 [caption] Rule-based decision logic for the simple four-way intersection
+
 | Priority | Condition | Action |
 |---|---|---|
 | 1 | The signal was in a yellow or all-red transition. | KEEP |
@@ -151,49 +153,25 @@ The same principle was extended to complex intersections (O Cho Dua and Thang Lo
 
 ### 4.3. Baseline Comparison
 #### 4.3.1. Simple Four-way Intersection
-The performance of FT, RB, and DQN was compared at the simple four-way intersection underr four traffic scenarios. The results for the four evaluation metrics with lower values indicating better performance are displayed below:
+The performance of FT, RB, and DQN was compared at the simple four-way intersection under four traffic scenarios. Figure … shows the percentage reduction in each metric achieved by RB relative to FT across the four scenarios:
 
-[caption] Baseline results of Simple Four-way Intersection in different scenarios
+![Figure RB improvement over FT](figures/simple_4way_rb_over_ft.png)
 
-(a) Low Traffic
-| Controller | Mean queue (vehicles) | Max queue (vehicles) | Mean total waiting time (s) | Max total waiting time (s) |
-|---|---|---|---|---|
-| FT | 4.96 ± 0.04 | 18.00 ± 1.00 | 97.88 ± 1.07 | 567.63 ± 24.16 |
-| RB | 3.62 ± 0.11 | 13.00 ± 1.00 | 51.50 ± 1.62 | 281.50 ± 49.75 |
-| DQN v1 | 3.52 ± 0.16 | 13.78 ± 0.69 | 50.38 ± 2.89 | 276.58 ± 5.68 |
+[caption] Percentage reduction in evaluation metrics for RB relative to FT.
 
-(b) Medium Traffic
-| Controller | Mean queue (vehicles) | Max queue (vehicles) | Mean total waiting time (s) | Max total waiting time (s) |
-|---|---|---|---|---|
-| FT | 12.93 ± 0.39 | 35.67 ± 2.89 | 238.83 ± 8.04 | 1037.87 ± 74.52 |
-| RB | 9.48 ± 0.18 | 28.00 ± 1.00 | 131.17 ± 2.95 | 586.27 ± 63.43 |
-| DQN v1 | 9.58 ± 0.08 | 28.44 ± 0.51 | 134.39 ± 1.88 | 568.40 ± 34.33 |
+The higher reduction percentage indicates the better improvement. Therefore, it can be easily observed that the RB controller performed much better than FT across all 4 metrics and scenarios. The most considerable one is in the imbalanced traffic condition.
 
-(c) High Traffic
-| Controller | Mean queue (vehicles) | Max queue (vehicles) | Mean total waiting time (s) | Max total waiting time (s) |
-|---|---|---|---|---|
-| FT | 45.58 ± 2.86 | 93.33 ± 3.21 | 939.12 ± 75.53 | 3160.43 ± 357.15 |
-| RB | 42.07 ± 3.47 | 92.67 ± 2.08 | 693.94 ± 51.83 | 2471.07 ± 219.77 |
-| DQN v1 | 40.66 ± 0.86 | 92.78 ± 5.00 | 667.41 ± 23.55 | 2500.31 ± 226.53 |
+The low and medium traffic scenarios shared similar trends, but they both explained that RB improved queue length and reduced total waiting time. However, the high traffic scenario was not as good as the other two, which constituted the most limited improvement.
 
-(d) Imbalance Traffic
-| Controller | Mean queue (vehicles) | Max queue (vehicles) | Mean total waiting time (s) | Max total waiting time (s) |
-|---|---|---|---|---|
-| FT | 82.78 ± 6.97 | 259.67 ± 34.12 | 1850.26 ± 111.75 | 10014.07 ± 387.89 |
-| RB | 38.56 ± 4.49 | 119.67 ± 3.79 | 692.27 ± 126.49 | 4879.00 ± 1033.06 |
-| DQN v1 | 35.36 ± 1.58 | 110.13 ± 4.99 | 632.72 ± 43.51 | 3722.87 ± 397.30 |
-
-For FT and RB, mean ± SD was calculated across three evaluation traffic seeds. For DQN, results were first averaged across the same three traffic seeds for each trained model, then aggregated across training seeds: three for Low, Medium and High, and five for Imbalance.
-
-Figure .. shows the percentage reduction in each metric achieved by DQN relative to RB across the four scenarios.
+The imbalanced scenario showed the best improvement, accounting for 53% of the mean queue reduction and 63% of the mean total waiting time. This indicates that the RB controller prioritizes larger queue lengths. Because of the better performance over FT, the RB controller was selected to compare with DQN later on. Figure … shows the percentage reduction in each metric achieved by DQN relative to RB across the four scenarios.
 
 ![Figure DQN improvement over RB](figures/fig4_vs_rulebased.png)
 
-[caption] Percentage reduction in evaluation metrics for DQN relative to RB. Positive values indicate lower queue or total waiting-time values for DQN, while negative values indicate higher values.
+[caption] Percentage reduction in evaluation metrics for DQN relative to RB. 
 
-In the low-traffic scenario, DQN reduced mean queue and mean total waiting time compared with RB; however, the maximum queue was approximately $6\%$ higher. Meanwhile, in the medium-traffic scenario, DQN achieved 3 out of 4 metrics that were higher than RB, which only improved max total waiting time. Generally, DQN did not perform better than RB in these 2 scenarios. For the high traffic scenario, mean queue and mean total waiting time both decreased to around 3 and 4 percent, respectively, although the 2 other metrics were still higher than RB. In this scenario, DQN showed better performance compared to RB, but it was not a considerable improvement.
+In the low-traffic scenario, DQN reduced mean queue and mean total waiting time compared to RB; however, the maximum queue was 6% higher. Meanwhile, DQN improved 3 out of 4 metrics compared to RB, while RB only improved max total waiting time. Generally, DQN did not perform better than RB in these 2 scenarios. For the high traffic scenario, mean queue and mean total waiting time both decreased to around 3 and 4 percent, respectively, although the 2 other metrics were still higher than RB. In this scenario, DQN showed better performance compared to RB, but it was not a considerable improvement.
 
-In the imbalance scenario, all four metrics illustrated a remarkable reduction compared to RB, with the largest reduction was in max total waiting time, which constituted approximately $24\%$. Therefore, DQN achieved its most consistent improvements over RB in the Imbalance scenario, while its advantages in the balanced scenarios were limited and varied across metrics.
+Fortunately, in the imbalance scenario, all four metrics illustrated a remarkable reduction compared to RB, with the most reduction being max total waiting time, which constituted approximately 24%. Therefore, DQN achieved its most consistent improvements over RB in the Imbalance scenario, while its advantages in the balanced scenarios were limited and varied across metrics.
 
 #### 4.3.2. O Cho Dua Six-way Intersection
 #### 4.3.3. Thang Long Avenue
