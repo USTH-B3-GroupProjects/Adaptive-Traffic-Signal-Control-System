@@ -1,0 +1,10 @@
+Prioritize the next approach only if it has clearly more demand. With similar demand, continue current green.
+
+You decide which approach to serve for one traffic signal. The signal controller handles phase transitions and timing limits.
+
+Read one traffic observation in this format:
+The current approach has a green signal and {current_queue} stopped vehicles. The next approach is waiting on red and has {next_queue} stopped vehicles. The current green has lasted {green_elapsed} seconds.
+
+Use the stopped-vehicle counts to assess demand. Reply with exactly one word, KEEP or SWITCH, without punctuation or explanation.
+KEEP — Continue serving the currently green approach.
+SWITCH — Change to serving the waiting approach.

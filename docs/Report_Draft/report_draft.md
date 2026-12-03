@@ -27,7 +27,18 @@ The project aimed to achieve the following objectives:
 The project’s main goal is to build and evaluate the traffic signal control system in the simulation environment. Traffic volume varies over time, and demand can be uneven across different approaches to an intersection, making it difficult to allocate green time effectively. In addition, extending green time for one movement may increase the waiting time for others. At each decision point, the adaptive controller needs to determine whether to keep the current signal phase or switch to the next phase. Therefore, this decision is based on observed traffic conditions, the current signal phase, and the elapsed green time, subject to the timing and phase-transition constraints.
 
 ### 2.1. Related work
-*summarize the research of conventional controller, DRL, LLM; then come up with this project's approach*
+
+The FT controller uses a fixed sequence of phases and allocates a fixed amount of time to each movement group in each cycle. Webster's method estimates the cycle length that minimizes vehicle delay at an isolated intersection with fixed-time control. When that plan is in operation, an approach will maintain its scheduled green time even if its queue is growing and other approaches are very light. We use the 114-second cycle at the four-way intersection as a baseline to test whether adaptive control reduces queue length and waiting time. [FHWA, *Signal Timing on a Shoestring*, Webster's Equation](https://ops-dr.fhwa.dot.gov/publications/signal_timing/03.htm)
+
+Our rule-based (RB) baseline compares the number of stopped vehicles on the incoming lanes for the current green and the next green. If the next green has more stopped vehicles and the timing constraints permit a switch, the controller will request the switch. That gives us a baseline which responds to traffic without any training.
+
+A DRL controller is trained via interaction with the simulator. The agent observes the traffic and the signal state, takes an action and then receives a reward when the simulator advances. [SUMO-RL (Alegre, 2019)](https://github.com/LucasAlegre/sumo-rl) provides environments for training reinforcement learning agents to control traffic signals in SUMO. In PressLight, Wei et al. (2019) use max-pressure control to construct the observations and the reward, using information on the queues on the incoming and receiving links. We compare DRL with RB to test whether the learned policy reduces queue length or waiting time. [Wei et al., 2019, *PressLight*](https://kdd.org/kdd2019/accepted-papers/view/presslight-learning-max-pressure-control-for-signalized-intersections-in-ar)
+
+Lai et al. (2025) use a large language model (LLM) in LLMLight to select a signal phase from a prompt that lists available phases and describes queued and approaching vehicles. We use the traffic observations collected via TraCI in our direct LLM controller. The model will return KEEP to request that the current green be kept or SWITCH to request the next green stage in the order defined. Response validity and inference time can be measured alongside queue length and waiting time recorded in SUMO. [Lai et al., 2025, *LLMLight*](https://arxiv.org/html/2312.16044v5)
+
+An LLM can also assist an existing RL controller. Wang et al. (2025) used an LLM in VLMLight to choose between an RL policy for normal traffic and a separate reasoning branch for safety-critical situations. In our study, we integrated LLM feedback into the DRL controller and evaluated its performance. [Wang et al., 2025, *VLMLight*](https://proceedings.neurips.cc/paper_files/paper/2025/hash/3849b5861dcaeaf4758eef0979a98cc6-Abstract-Conference.html)
+
+The simple 4-way intersection lets us examine how the controllers take in observations and how SUMO applies their actions. O Cho Dua and Thang Long Avenue extend the comparison to networks with different phase sequences, lane groupings, and numbers of signals. We intend to match runs by map, demand scenario, and random seed across low, medium, high, and imbalanced demand. With the same definitions of queue length and waiting time applied across the controllers, we can assess whether each adaptive method reduces queue length and waiting time compared with FT and RB, and how the two LLM approaches compare with standalone DRL.
 
 ### 2.2. Simulation environment
 The traffic networks were simulated in the SUMO environment, using OpenStreetMap data for their network representation of real-world intersections. They were built with lanes, directions, and a signal controller. The vehicles were introduced at different demand levels and were configured to reflect observed real-world traffic conditions, in that they did not always form straight, orderly queues. The simulation provided an environment for testing different traffic scenarios and evaluating the effects of control decisions. The three road networks were simulated in SUMO as follow:
@@ -70,26 +81,18 @@ The all-red clearance is different from the total red time of an individual move
 
 #### 2.3.2. Input Metrics and State Representation
 
-### 2.4. Overall Framework
-*a workflow of controller*
+### 2.4. Overview of Control Approaches
+Each SUMO run uses one control approach. Adaptive controllers read the traffic state through TraCI and request `KEEP` or `SWITCH`. The signal execution layer enforces green-time limits and handles phase transitions.
 
-### 2.5. Overview of Control Approaches
+![Fixed-time and adaptive traffic signal control in SUMO](control-architecture.png)
 
-The project aims to compare different controllers’ performance across scenarios on 3 road networks with different levels of complexity. Therefore, we decided to investigate control approaches ranging from the fixed light calendar (Fixed-time) and manual rule design (Rule-based) to reinforcement learning methods, with the integration of LLM-based approaches for direct decision-making or expert feedback to DRL. The controller performance is evaluated and compared using the same queue length and total waiting time metrics.
+*Figure. Fixed-time and adaptive control paths in SUMO.*
 
-The table below summarizes the main ideas and roles of the control approaches considered in this research.
-
-[caption] Different control approaches’ main ideas and roles.
-
-| Method | Main idea | Role |
-|---|---|---|
-| Fixed-time (FT) | Control signal using a predefined phase schedule and fixed phase duration | Provide a baseline to evaluate the benefits of adaptive control |
-| Rule-based (RB) | Adjust signals based on traffic status conditions and manually designed rules | Provide an adaptive baseline to assess whether simple rules improve performance compared to FT |
-| Deep Reinforcement Learning (DRL) | Learn a control policy through interaction with the simulation environment and reward signals | Evaluate the ability to learn how to control from experience |
-| Direct LLM | Use traffic status information as input to an LLM to directly propose control actions | Investigate the decision-making ability of an LLM in traffic signal control problem |
-| LLM - DRL | Combine DRL with LLM-generated feedback role to support the learning process | Investigate whether LLM feedback improves performance compared to independent DRL |
-
-These approaches are compared to identify the most suitable controller for each traffic scenario and road network; therefore, it is not definitely concluded that DRL or LLM-DRL is the best controller; this must be tested and runned via experiments. Their control mechanisms and implementation details are presented in Section 3.
+- **Fixed-time (FT).** SUMO follows a preset signal schedule as the baseline.
+- **Rule-based (RB).** The controller compares stopped-vehicle counts for the current and next green stages.
+- **Deep reinforcement learning (DRL).** The agent learns a control policy from observations and rewards in simulation.
+- **Direct LLM.** The model reads the traffic state in a prompt and requests an action.
+- **LLM-assisted DRL.** The planned hybrid tests whether LLM feedback improves on standalone DRL.
 
 ## 3. Methodology
 ### 3.1. Traffic State and Action Retrieval
