@@ -201,10 +201,17 @@ class SignalController:
 
     def _next(self, tls: str, now: float) -> None:
         s = self._signals[tls]
-        previous = s["masks"][s["index"]]
+        previous_index = s["index"]
+        previous = s["masks"][previous_index]
         s["index"] = (s["index"] + 1) % len(s["phases"])
         index = s["index"]
         mask = s["masks"][index]
+
+        if previous and mask != previous:
+            s.setdefault(
+                "green_end_times", {}
+            )[previous_index] = float(now)
+
         if mask and mask != previous:
             s["start"] = now
         final = mask and s["masks"][(index + 1) % len(s["phases"])] != mask
@@ -252,6 +259,70 @@ class SignalController:
         s = self._signals[tls_id]
         index = s["index"]
         green = bool(s["masks"][index])
-        return dict(phase_id=index, phase_state=s["phases"][index].state,
-                    green_elapsed=max(0, now - s["start"]) if green else 0,
-                    in_transition=not green)
+
+        return {
+            "phase_id": index,
+            "phase_state": s["phases"][index].state,
+            "green_elapsed": (
+                max(0, now - s["start"]) if green else 0
+            ),
+            "in_transition": not green,
+            "green_end_times": dict(
+                s.get("green_end_times", {})
+            ),
+            **self.control_context(tls_id, now),
+        }
+
+    def control_context(self, tls_id: str, now: float) -> dict:
+        s = self._signals[tls_id]
+        masks = s["masks"]
+        index = s["index"]
+        count = len(masks)
+        mask = masks[index]
+
+        elapsed = max(0.0, now - s["start"]) if mask else 0.0
+
+        final_green_phase = bool(mask) and (
+            masks[(index + 1) % count] != mask
+        )
+
+        if not final_green_phase or elapsed < self.minimum:
+            allowed_actions = ["KEEP"]
+        elif elapsed >= self.maximum:
+            allowed_actions = ["SWITCH"]
+        else:
+            allowed_actions = ["KEEP", "SWITCH"]
+
+        cursor = index
+        transition_seconds = 0.0
+
+        if mask:
+            # Skip consecutive phases within the current green stage.
+            for _ in range(count):
+                cursor = (cursor + 1) % count
+                if masks[cursor] != mask:
+                    break
+            else:
+                raise ValueError(f"{tls_id}: no next green stage")
+        else:
+            # Count only the remaining part of the current transition.
+            transition_seconds = max(0.0, s["deadline"] - now)
+            cursor = (index + 1) % count
+
+        # Sum transition durations until the next green begins.
+        for _ in range(count):
+            if masks[cursor]:
+                break
+
+            transition_seconds += s["durations"][cursor]
+            cursor = (cursor + 1) % count
+        else:
+            raise ValueError(f"{tls_id}: no upcoming green phase")
+
+        return {
+            "next_green_phase_id": cursor,
+            "transition_to_next_s": round(transition_seconds, 6),
+            "min_green_s": self.minimum,
+            "max_green_s": self.maximum,
+            "allowed_actions": allowed_actions,
+        }
