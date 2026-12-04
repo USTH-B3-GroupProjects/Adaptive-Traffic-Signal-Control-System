@@ -5,7 +5,6 @@ import hashlib
 import json
 import sys
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,24 +71,22 @@ def main():
     ).hexdigest()
 
     log_dir = (
-        ROOT / "LLM" / "logs" / args.map_name
-        / f"seed{args.seed}" / "trials"
+        ROOT / "LLM" / "logs"
+        / args.map_name / f"seed{args.seed}"
     )
+
+    filename = f"llm_{args.scenario}_seed{args.seed}"
+
+    if args.duration is not None:
+        log_dir /= "trials"
+        filename += f"_{args.duration}s"
+
+    log_path = log_dir / f"{filename}.jsonl"
+
+    if log_path.exists():
+        parser.error(f"Log already exists: {log_path}")
+
     log_dir.mkdir(parents=True, exist_ok=True)
-
-    stamp = datetime.now(timezone.utc).strftime(
-        "%Y%m%dT%H%M%S_%fZ"
-    )
-    duration_label = (
-        f"{args.duration}s"
-        if args.duration is not None
-        else "full"
-    )
-
-    log_path = log_dir / (
-        f"llm_{args.scenario}_seed{args.seed}_"
-        f"{duration_label}_{stamp}.jsonl"
-    )
 
     counts = {
         "llm": 0,
