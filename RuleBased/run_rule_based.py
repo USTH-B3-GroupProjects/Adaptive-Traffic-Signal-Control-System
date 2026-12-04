@@ -44,13 +44,27 @@ parser.add_argument(
     help="Run duration in seconds; omit to use scenario end.",
 )
 
+parser.add_argument(
+    "--min-green",
+    type=int,
+    default=30,
+    help="Minimum green time in seconds (default: 30).",
+)
+
 args = parser.parse_args()
 
 if args.duration is not None and args.duration <= 0:
     parser.error("--duration must be positive.")
 
-MIN_GREEN = 30
+MIN_GREEN = args.min_green
 MAX_GREEN = 75
+
+if not 0 < MIN_GREEN < MAX_GREEN:
+    parser.error(f"--min-green must be between 1 and {MAX_GREEN - 1}.")
+
+# simple_intersection uses choose_action(), which hard-codes 30 s.
+if args.map_name == "simple_intersection" and MIN_GREEN != 30:
+    parser.error("--min-green is not supported for simple_intersection.")
 
 if args.map_name == "simple_intersection":
     scenarios_path = (
@@ -89,7 +103,13 @@ elif args.map_name == "bigc_thang_long":
 else:
     parser.error("Map configuration is not ready yet.")
 
-log_dir = ROOT / "RuleBased" / "logs" / args.map_name / f"seed{args.seed}"
+log_dir = ROOT / "RuleBased" / "logs" / args.map_name
+
+# Keep non-default runs apart from the existing 30 s logs.
+if MIN_GREEN != 30:
+    log_dir = log_dir / f"min_green_{MIN_GREEN}"
+
+log_dir = log_dir / f"seed{args.seed}"
 log_dir.mkdir(parents=True, exist_ok=True)
 
 def show_state(state):
