@@ -34,29 +34,60 @@ The project’s main goal is to build and evaluate the traffic signal control sy
 
 ### 2.1. Related work
 
-The FT controller uses a fixed sequence of phases and allocates a fixed amount of time to each movement group in each cycle. Webster's method estimates the cycle length that minimizes vehicle delay at an isolated intersection with fixed-time control. When that plan is in operation, an approach will maintain its scheduled green time even if its queue is growing and other approaches are very light. We use the 114-second cycle at the four-way intersection as a baseline to test whether adaptive control reduces queue length and waiting time. [FHWA, *Signal Timing on a Shoestring*, Webster's Equation](https://ops-dr.fhwa.dot.gov/publications/signal_timing/03.htm)
+The FT controller used a fixed sequence of phases and allocated a fixed amount of time to each movement group in each cycle. Webster's method estimates the cycle length that minimizes vehicle delay at an isolated intersection with fixed-time control. Under this plan, an approach retained its scheduled green time even if its queue was growing and other approaches had little traffic. We used the 114-second cycle at the four-way intersection as a baseline to test whether adaptive control reduces queue length and waiting time. [FHWA, *Signal Timing on a Shoestring*, Webster's Equation](https://ops-dr.fhwa.dot.gov/publications/signal_timing/03.htm)
 
-Our rule-based (RB) baseline compares the number of stopped vehicles on the incoming lanes for the current green and the next green. If the next green has more stopped vehicles and the timing constraints permit a switch, the controller will request the switch. That gives us a baseline which responds to traffic without any training.
+Our rule-based (RB) baseline compared the number of stopped vehicles on the incoming lanes for the current green and the next green. If the next green had more stopped vehicles and the timing constraints permitted a switch, the controller requested one. This provided an adaptive baseline that required no training.
 
-A DRL controller is trained via interaction with the simulator. The agent observes the traffic and the signal state, takes an action and then receives a reward when the simulator advances. [SUMO-RL (Alegre, 2019)](https://github.com/LucasAlegre/sumo-rl) provides environments for training reinforcement learning agents to control traffic signals in SUMO. In PressLight, Wei et al. (2019) use max-pressure control to construct the observations and the reward, using information on the queues on the incoming and receiving links. We compare DRL with RB to test whether the learned policy reduces queue length or waiting time. [Wei et al., 2019, *PressLight*](https://kdd.org/kdd2019/accepted-papers/view/presslight-learning-max-pressure-control-for-signalized-intersections-in-ar)
+The DRL controller was trained through interaction with the simulator. The agent observed traffic and signal states, took an action, and received a reward when the simulator advanced. [SUMO-RL (Alegre, 2019)](https://github.com/LucasAlegre/sumo-rl) provides environments for training reinforcement learning agents to control traffic signals in SUMO. In PressLight, Wei et al. (2019) used max-pressure control to construct the observations and the reward, using information on the queues on the incoming and receiving links. The DRL comparison with RB was designed to test whether the learned policy reduces queue length or waiting time. [Wei et al., 2019, *PressLight*](https://kdd.org/kdd2019/accepted-papers/view/presslight-learning-max-pressure-control-for-signalized-intersections-in-ar)
 
-Lai et al. (2025) use a large language model (LLM) in LLMLight to select a signal phase from a prompt that lists available phases and describes queued and approaching vehicles. We use the traffic observations collected via TraCI in our direct LLM controller. The model will return KEEP to request that the current green be kept or SWITCH to request the next green stage in the order defined. Response validity and inference time can be measured alongside queue length and waiting time recorded in SUMO. [Lai et al., 2025, *LLMLight*](https://arxiv.org/html/2312.16044v5)
+Lai et al. (2025) used a large language model (LLM) in LLMLight to select a signal phase from a prompt that lists available phases and describes queued and approaching vehicles. Our direct LLM controller used traffic observations collected via TraCI. The prompt instructed the model to return KEEP to retain the current green or SWITCH to request the next green stage in the defined order. The evaluation plan included response validity and inference time alongside queue length and waiting time recorded in SUMO. [Lai et al., 2025, *LLMLight*](https://arxiv.org/html/2312.16044v5)
 
-An LLM can also assist an existing RL controller. Wang et al. (2025) used an LLM in VLMLight to choose between an RL policy for normal traffic and a separate reasoning branch for safety-critical situations. In our study, we integrated LLM feedback into the DRL controller and evaluated its performance. [Wang et al., 2025, *VLMLight*](https://proceedings.neurips.cc/paper_files/paper/2025/hash/3849b5861dcaeaf4758eef0979a98cc6-Abstract-Conference.html)
+An LLM can also assist an existing RL controller. Wang et al. (2025) used an LLM in VLMLight to choose between an RL policy for normal traffic and a separate reasoning branch for safety-critical situations. Our study proposed integrating LLM feedback into the DRL controller to evaluate its effect on performance. [Wang et al., 2025, *VLMLight*](https://proceedings.neurips.cc/paper_files/paper/2025/hash/3849b5861dcaeaf4758eef0979a98cc6-Abstract-Conference.html)
 
-The simple 4-way intersection lets us examine how the controllers take in observations and how SUMO applies their actions. O Cho Dua and Thang Long Avenue extend the comparison to networks with different phase sequences, lane groupings, and numbers of signals. We intend to match runs by map, demand scenario, and random seed across low, medium, high, and imbalanced demand. With the same definitions of queue length and waiting time applied across the controllers, we can assess whether each adaptive method reduces queue length and waiting time compared with FT and RB, and how the two LLM approaches compare with standalone DRL.
+The simple four-way intersection provided a setting for examining how the controllers received observations and how SUMO applied their actions. O Cho Dua and Thang Long Avenue extended the study design to networks with different phase sequences, lane groupings, and numbers of signals. The evaluation was designed to match runs by map, demand scenario, and random seed across low, medium, high, and imbalanced demand. It specified common definitions of queue length and waiting time for comparing the adaptive methods with FT and RB and the two LLM approaches with standalone DRL.
 
 ### 2.2. Simulation environment
 The traffic networks were simulated in the SUMO environment, using OpenStreetMap data for their network representation of real-world intersections. They were built with lanes, directions, and a signal controller. The vehicles were introduced at different demand levels and were configured to reflect observed real-world traffic conditions, in that they did not always form straight, orderly queues. The simulation provided an environment for testing different traffic scenarios and evaluating the effects of control decisions. 
+
+*[Insert the three SUMO road network figures, including signal locations.]*
+
+[caption] Road networks in SUMO simulation: (a) Simple four-way intersection, (b) O Cho Dua six-way intersection, (c) Thang Long Avenue
 
 TraCI connected the control program to SUMO, allowing the program to retrieve traffic data and signal states and send control commands to the simulation. The Python program collected and processed data through TraCI, coordinated the simulation runs, and invoked the selected controller. It was also used to execute actions, maintain logs, and perform comparative evaluations. 
 
 Before each simulation run, the required configuration inputs included the traffic network (the road network structure), the traffic demand and its movements, signal phases and configuration, and the run configuration, including the controller, scenario, seed, and simulation duration.
 
-### 2.3. Overall Framework
-*a workflow of controller*
+### 2.3. Problem Definition
+#### 2.3.1. Terminology
+In this project, the basis for defining traffic state, actions, and control problems were expressed as following:
 
-### 2.4. Overview of Control Approaches
+| Terminology | Definition | Example in this project |
+|---|---|---|
+| Intersection | An area where two or more roads meet or cross each other, allowing vehicles to move between approaches | Simple four-way intersection <br> O Cho Dua six-way intersection |
+| Approach | A road section that leads into the intersection from 1 direction and may include one or more incoming lanes | The Northern (N) approach of four-way intersection |
+| Incoming - Outgoing lane | An incoming lane leads vehicles towards an intersection, while an outgoing lane carries vehicles away from it. <br> The incoming lanes were selected to observe traffic conditions. | `N_in_0`: an incoming lane from the Northern (N) approach <br> `S_out_0`: an outgoing lane on the Southern (S) side of the intersection |
+| Traffic movement | Movement allowed from an incoming lane to an outgoing lane through the intersection | `N_in_0` → `S_out_0` represents a straight-through movement |
+| Traffic Light System (TLS) | A signal system that controls a set of movements | TLS with ID $J$ controls the simple four-way intersection |
+
+Let $\mathcal{J}$ denote the set of controlled TLS. For each TLS $j \in \mathcal{J}$, let $\mathcal L_j^{\mathrm{in}}$ and $\mathcal L_j^{\mathrm{out}}$ denote the sets of incoming and outgoing lanes associated with its controlled movements. A traffic movement is represented by an ordered pair: $$m = (\ell_{in}, \ell_{out}) \in \mathcal{M}_j$$ where $\ell_{in} \in \mathcal L_j^{\mathrm{in}}$, $\ell_{out} \in \mathcal L_j^{\mathrm{out}}$, and $\mathcal{M}_j$ is the set of permitted movements controlled by TLS $j$.
+
+The following terms describe the signal phase and their organization. The corresponding examples refer to the simple four-way intersection:
+
+| Terminology | Definition | Example in this project |
+|---|---|---|
+| Signal phase | A simultaneous signal configuration for movements controlled by a TLS | Phase 1 serves the NS group while the EW group remains red |
+| Green group | A group of traffic movements served together during a green interval, which may span multiple consecutive signal phases | The NS group is served during phases 0 - 1, while the EW group is served during phases 4 - 5 |
+| Yellow phase | A transition phase indicating the end of green for the currently served movements, before their signals turn red | Phases 2 and 6 provide 3-second yellow intervals after the NS and EW green intervals, respectively |
+| All-red clearance | A transition interval during which all controlled movements receive red signals, allowing vehicles already in the intersection to clear before the next green group is served | Phases 3 and 7 provide 3-second all-red clearance intervals |
+| Signal cycle | A complete sequence of signal phases, from the start of a particular phase until that phase starts again | The FT program repeats phases 0 - 7, with a total cycle duration of 114 seconds |
+
+A green group does not necessarily correspond to a single signal phase (e.g. phases 0 and 1 both serve the NS group, although they are represented as separate phases in SUMO)
+
+The all-red clearance is different from the total red time of an individual movement, which includes the time during which other groups are served.
+
+#### 2.3.2. Input Metrics and State Representation
+
+### 2.4. Overall Framework and Control Approaches
 
 Each SUMO run uses one control approach. Adaptive controllers read the traffic state through TraCI and request `KEEP` or `SWITCH`. The signal execution layer enforces green-time limits and handles phase transitions.
 
@@ -64,11 +95,13 @@ Each SUMO run uses one control approach. Adaptive controllers read the traffic s
 
 *Figure. Fixed-time and adaptive control paths in SUMO.*
 
-- **Fixed-time (FT).** SUMO follows a preset signal schedule as the baseline.
-- **Rule-based (RB).** The controller compares stopped-vehicle counts for the current and next green stages.
-- **Deep reinforcement learning (DRL).** The agent learns a control policy from observations and rewards in simulation.
-- **Direct LLM.** The model reads the traffic state in a prompt and requests an action.
-- **LLM-assisted DRL.** The planned hybrid tests whether LLM feedback improves on standalone DRL.
+| Method | Main idea | Role |
+|---|---|---|
+| Fixed-time (FT) | Control signal using a predefined phase schedule and fixed phase duration | Provide a baseline to evaluate the benefits of adaptive control |
+| Rule-based (RB) | Adjust signals based on traffic status conditions and manually designed rules | Provide an adaptive baseline to assess whether simple rules improve performance compared to FT |
+| Deep Reinforcement Learning (DRL) | Learn a control policy through interaction with the simulation environment and reward signals | Evaluate the ability to learn how to control from experience |
+| Direct LLM | Use traffic status information as input to an LLM to directly propose control actions | Investigate the decision-making ability of an LLM in traffic signal control problem |
+| LLM - DRL | Combine DRL with LLM-generated feedback role to support the learning process | Investigate whether LLM feedback improves performance compared to independent DRL |
 
 ## 3. Methodology
 ### 3.1. Traffic State and Action Retrieval
@@ -129,6 +162,26 @@ The same principle was extended to complex intersections (O Cho Dua and Thang Lo
 ### 4.2. Evaluation Metrics and Log Processing
 ### 4.3. Baseline Comparison
 #### 4.3.1. Simple Four-way Intersection
+The performance of FT, RB, and DQN was compared at the simple four-way intersection under four traffic scenarios. Figure … shows the percentage reduction in each metric achieved by RB relative to FT across the four scenarios:
+
+![Figure RB improvement over FT](figures/simple_4way_rb_over_ft.png)
+
+[caption] Percentage reduction in evaluation metrics for RB relative to FT.
+
+The higher reduction percentage indicates the better improvement. Therefore, it can be easily observed that the RB controller performed much better than FT across all 4 metrics and scenarios. The most considerable one is in the imbalanced traffic condition.
+
+The low and medium traffic scenarios shared similar trends, but they both explained that RB improved queue length and reduced total waiting time. However, the high traffic scenario was not as good as the other two, which constituted the most limited improvement.
+
+The imbalanced scenario showed the best improvement, accounting for 53% of the mean queue reduction and 63% of the mean total waiting time. This indicates that the RB controller prioritizes larger queue lengths. Because of the better performance over FT, the RB controller was selected to compare with DQN later on. Figure … shows the percentage reduction in each metric achieved by DQN relative to RB across the four scenarios.
+
+![Figure DQN improvement over RB](figures/fig4_vs_rulebased.jpg)
+
+[caption] Percentage reduction in evaluation metrics for DQN relative to RB.
+
+In the low-traffic scenario, DQN reduced mean queue and mean total waiting time compared to RB; however, the maximum queue was 6% higher. Meanwhile, DQN improved 3 out of 4 metrics compared to RB, while RB only improved max total waiting time. Generally, DQN did not perform better than RB in these 2 scenarios. For the high traffic scenario, mean queue and mean total waiting time both decreased to around 3 and 4 percent, respectively, although the 2 other metrics were still higher than RB. In this scenario, DQN showed better performance compared to RB, but it was not a considerable improvement.
+
+Fortunately, in the imbalance scenario, all four metrics illustrated a remarkable reduction compared to RB, with the most reduction being max total waiting time, which constituted approximately 24%. Therefore, DQN achieved its most consistent improvements over RB in the Imbalance scenario, while its advantages in the balanced scenarios were limited and varied across metrics.
+
 #### 4.3.2. O Cho Dua Six-way Intersection
 #### 4.3.3. Thang Long Avenue
 
