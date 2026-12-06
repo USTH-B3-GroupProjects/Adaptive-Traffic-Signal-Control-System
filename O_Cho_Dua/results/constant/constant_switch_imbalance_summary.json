@@ -1,0 +1,74 @@
+{
+  "map": "o_cho_dua",
+  "scenario": "imbalance",
+  "model": "constant_switch_imbalance",
+  "seeds": [
+    57,
+    367,
+    1024
+  ],
+  "bridge_settings": {
+    "simulation_step": 0.1,
+    "decision_interval": 5,
+    "min_green": 30,
+    "max_green": 75,
+    "yellow_time": 3,
+    "all_red_time": 0,
+    "gui": false,
+    "max_episode_seconds": null,
+    "sumo_binary": null,
+    "seed": null
+  },
+  "scales": {
+    "q_scale": 85.0,
+    "v_scale": 85.0,
+    "w_scale": 260.0
+  },
+  "clip_rate": {
+    "queue_s0": 0.010166666666666666,
+    "queue_s1": 0.0,
+    "queue_s2": 0.0,
+    "queue_s3": 0.004033333333333333,
+    "vehicles_s0": 0.011866666666666666,
+    "vehicles_s1": 0.0,
+    "vehicles_s2": 0.0,
+    "vehicles_s3": 0.008633333333333335,
+    "wait_s0": 0.0,
+    "wait_s1": 0.0,
+    "wait_s2": 0.049266666666666674,
+    "wait_s3": 0.0,
+    "speed_s0": 0.0,
+    "speed_s1": 0.0,
+    "speed_s2": 0.0,
+    "speed_s3": 0.0,
+    "stage_is_0": 0.0,
+    "stage_is_1": 0.0,
+    "stage_is_2": 0.0,
+    "stage_is_3": 0.0,
+    "in_transition": 0.0,
+    "elapsed_green": 0.0
+  },
+  "metrics": {
+    "mean_queue": {
+      "mean": 74.90432098765432,
+      "sd": 4.356374037653815
+    },
+    "max_queue": {
+      "mean": 182.66666666666666,
+      "sd": 7.371114795831994
+    },
+    "mean_total_waiting_time": {
+      "mean": 4695.781466049383,
+      "sd": 266.8271854117901
+    },
+    "max_total_waiting_time": {
+      "mean": 14313.666666666666,
+      "sd": 1474.1646934224607
+    }
+  },
+  "suggested_scales_p95": {
+    "q_scale": 75.00000059604645,
+    "v_scale": 75.00000059604645,
+    "w_scale": 259.72121918201447
+  }
+}

@@ -16,7 +16,7 @@ Action every 5 s: KEEP / SWITCH (min green 30 s, max green 75 s). Episode = 3600
 ```
 DRL/          shared code (this folder)
 Map_Nga_Tu/   logs/ and results/ of the DQN runs on SUMO/Map_Nga_tu
-O_Cho_Dua/    logs/ and results/ of the DQN runs on SUMO/O_cho_dua (work in progress)
+O_Cho_Dua/    logs/ and results/ of the DQN runs on SUMO/O_cho_dua
 ```
 Select the map with `--map simple_intersection` (default, Map_Nga_Tu) or `--map o_cho_dua`; run from the folder of that map.
 
@@ -41,9 +41,25 @@ python ../DRL/train_dqn.py --scenario high --seed 0 --q-scale 60 --v-scale 90 --
 python ../DRL/evaluate.py --scenario high --model logs/dqn_high_seed0_v2a_best_model
 python ../DRL/evaluate.py --scenario high --constant switch
 ```
-Result folders: `results/drl/` (DQN models, per test seed and summary; includes clipping rates and requested/executed switch rates), `results/constant/` (constant policies always SWITCH / always KEEP).
+**O_Cho_Dua** (run from `O_Cho_Dua/`, with `--map o_cho_dua`; default reward `total_wait`, observation scales 85/85/260):
+```
+python ../DRL/train_dqn.py --map o_cho_dua --scenario low --seed 0
+python ../DRL/evaluate.py --map o_cho_dua --scenario low --model logs/dqn_low_seed0_model        # final model
+python ../DRL/evaluate.py --map o_cho_dua --scenario low --model logs/dqn_low_seed0_best_model   # best validation checkpoint
+python ../DRL/evaluate.py --map o_cho_dua --scenario low --constant switch
+python ../DRL/check_policy.py logs/dqn_low_seed0_model
+python ../DRL/train_plot.py dqn_low_seed0
+```
+Result folders: `results/drl/` (DQN models, per test seed and summary; includes clipping rates and requested/executed switch rates), `results/constant/` (constant policies always SWITCH / always KEEP; always KEEP was not evaluated on O_Cho_Dua), `results/constant_min_green25/` and `results/constant_min_green20/` (always SWITCH with a shorter minimum green, O_Cho_Dua).
+
+**Minimum green experiments (O_Cho_Dua).** The minimum green is set in `TraCI/configs/traci.yaml` (`min_green`, project value 30). For the 20 s experiment set it to 20 for training and for every evaluation, use `--tag mg20` when training (the files get a different name, `dqn_<scenario>_seed0_mg20*`), and set it back to 30 afterwards. Check `bridge_settings.min_green` in the `_summary.json` of every run.
+```
+python ../DRL/train_dqn.py --map o_cho_dua --scenario high --seed 0 --tag mg20
+python ../DRL/evaluate.py --map o_cho_dua --scenario high --model logs/dqn_high_seed0_mg20_best_model
+```
 Each run saves `logs/<name>_config.json` (arguments, scales, package versions). Results and the full
-write-ups are in `docs/baseline_report/` and `docs/dqn_100k_report.md`.
+write-ups are in `docs/baseline_report/` and `docs/dqn_100k_report.md` (Map_Nga_Tu) and in
+`docs/ocd_report/ocd_report.md` (O_Cho_Dua).
 
 ## Environment used for the results
 All evaluation results (`results/`, `docs/`) were produced with **SUMO 1.28.0** (`eclipse-sumo`, `sumo-data`, `traci`, `sumolib` 1.28.0).
@@ -77,9 +93,9 @@ are for `SUMO/Map_Nga_tu` (`--map simple_intersection`, outputs in `Map_Nga_Tu/`
 files on `main`. A model is not expected to transfer to another map or to other volumes. `SUMO/O_cho_dua`
 (`--map o_cho_dua`, outputs in `O_Cho_Dua/`) is a separate setting: only the main junction is controlled,
 4 green phases (SUMO phases 0, 2, 5, 7) in a fixed cycle, so SWITCH means "go to the next green phase".
-Its results are not part of this stage. `evaluate.py` refuses a model whose training map differs from `--map`.
+Its results are in `docs/ocd_report/`. `evaluate.py` refuses a model whose training map differs from `--map`.
 
-**What the results show (see `docs/baseline_report/`).**
+**What the results show for Map_Nga_Tu (see `docs/baseline_report/`).**
 - DQN is clearly better than fixed-time in all four scenarios.
 - In Low, Medium and High, DQN is about equal to the rule-based controller and to the constant policy
   "always SWITCH". In High the final models of DRL seeds 0 and 1 and of both v2 runs are exactly "always SWITCH".
@@ -88,7 +104,15 @@ Its results are not part of this stage. `evaluate.py` refuses a model whose trai
 - Observation clipping (saturation) exists in High and Imbalance with the v1 scales. The v2 scales and reward
   removed it but did not improve the mean or the worst-case metrics.
 
-**How to read the actions.** SWITCH requested before the minimum green (30 s) is ignored, so the share of
+**What the results show for O_Cho_Dua (see `docs/ocd_report/`; 3 DRL seeds per scenario, best checkpoint).**
+- DQN does not beat the fixed-time program in any scenario (mean total waiting time 11% to 25% higher, mean queue 4% to 10% higher except in High, where it is equal).
+- Against the rule-based controller DQN is about equal in Low and Imbalance, worse in Medium and better in High.
+- 7 of 24 trained models (3 best checkpoints and 4 final models) are exactly "always SWITCH". On this map the rule-based controller and "always SWITCH" are themselves worse than fixed-time.
+- The O_Cho_Dua observation scales are 85/85/260 for all scenarios.
+- Main cause of the gap to fixed-time: with `min_green` 30 s and 5 s decisions the shortest cycle is about 160 s, against 149 s for the fixed-time program (report, Sections 2.1 and 3.7). "Always SWITCH" with `min_green` 25 s matches or beats fixed-time and with 20 s beats it in all four scenarios.
+- Extra experiment (report, Section 3.8): with `min_green` 20 s, High and Imbalance only, DRL seed 0, DQN beats fixed-time on mean queue and mean total waiting time (High: 26% / 36% lower; Imbalance: 11% / 25% lower) and also "always SWITCH" and the rule-based controller with the same `min_green` (clearly in High, slightly in Imbalance). This is one DRL seed and Low/Medium were not run; the main protocol of the project stays at `min_green` 30 s, where DQN does not beat fixed-time.
+
+**How to read the actions.** SWITCH requested before the minimum green (30 s in the main protocol) is ignored, so the share of
 requested SWITCH can be much higher than the share of executed switches (`evaluate.py` prints both). Judge a
 policy by the executed rate and by the metrics, not by `check_policy.py`, which uses random observations.
 
