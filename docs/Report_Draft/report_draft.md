@@ -154,6 +154,12 @@ The same principle was extended to complex intersections (O Cho Dua and Thang Lo
 
 ### 3.4. LLM-DRL Integration
 
+This method leverages the ability of DRL to learn and make decisions, supplemented by the "expertise" of an LLM. The DRL agent is still the primary controller, observing all relevant information about current traffic conditions (queue lengths, average waiting times, time remaining on green, and whether the light is changing) via SUMO/TraCI.
+
+A "teacher" LLM (in this case, 1B parameters) then considers the action (KEEP or SWITCH) suggested by the DRL agent, given a similar set of information about the current traffic state (in JSON format) and time-related restrictions. It may return various suggestions as to how the DRL agent should update its policy, but no individual weights or biases of the neural network will be changed. These suggestions can therefore be incorporated, for example, into the reward function provided to the DRL agent, so that it benefits from the additional information. Any inappropriate or unavailable output from the LLM will simply be disregarded, and the standard minimum green, maximum green, yellow and all red times will always override any suggestions.
+
+All experiments will be run over the same set of scenarios, seeds, number of episodes, and performance measures, as used when running the DRL algorithm alone, to assess if the LLM provides beneficial information to improve the quality of decisions made by the controller over both simple and complex topologies.
+
 ## 4. Experiments and Results
 ### 4.1. Experimental Setup
 #### 4.1.1. Traffic scenarios and Simulation Parameters
