@@ -43,7 +43,11 @@ The simple 4-way intersection lets us examine how the controllers take in observ
 ### 2.2. Simulation environment
 The traffic networks were simulated in the SUMO environment, using OpenStreetMap data for their network representation of real-world intersections. They were built with lanes, directions, and a signal controller. The vehicles were introduced at different demand levels and were configured to reflect observed real-world traffic conditions, in that they did not always form straight, orderly queues. The simulation provided an environment for testing different traffic scenarios and evaluating the effects of control decisions. The three road networks were simulated in SUMO as follow:
 
-*insert 3-map figures, including the TLS, dont need vehicles here, just road network only*
+![Simple four-way intersection](figures/simple_intersection.png)
+
+![O Cho Dua six-way intersection](figures/o_cho_dua.png)
+
+![Thang Long Avenue](figures/thang_long_avenue.png)
 
 [caption] Road networks in SUMO simulation: (a) Simple four-way intersection, (b) O Cho Dua six-way intersection, (c) Thang Long Avenue
 
