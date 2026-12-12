@@ -308,3 +308,106 @@ def add_control_context(observation, state, profiles, settings):
         )
 
     return observation
+
+def add_extended_decision_context(observation, state):
+    """Build context for cyclic groups, including overlapping lanes."""
+    if observation["in_transition"] or observation["current_group"] is None:
+        return observation
+
+    groups = {
+        group["group_id"]: group
+        for group in observation["groups"]
+    }
+
+    current_id = observation["current_group"]
+    next_id = observation["next_group"]
+    current = groups[current_id]
+    next_group = groups[next_id]
+
+    order = observation["green_order"]
+    if len(order) != len(set(order)) or set(order) != set(groups):
+        raise ValueError("Green order and observed groups do not match.")
+
+    current_index = order.index(current_id)
+    upcoming = (
+        order[current_index + 1:]
+        + order[:current_index]
+    )
+
+    if not upcoming or upcoming[0] != next_id:
+        raise ValueError("Next group does not match cyclic order.")
+
+    lanes = state["tls"][observation["tls_id"]]["lanes"]
+
+    current_lanes = set(current["incoming_lane_ids"])
+    next_lanes = set(next_group["incoming_lane_ids"])
+    common_lanes = current_lanes & next_lanes
+
+    missing = (current_lanes | next_lanes) - set(lanes)
+    if missing:
+        raise ValueError(f"Context lanes missing from state: {sorted(missing)}")
+
+    def queue_for(lane_ids):
+        return sum(
+            lanes[lane_id]["halting_count"]
+            for lane_id in lane_ids
+        )
+
+    def summarize_group(group_id):
+        group = groups[group_id]
+        return {
+            "group_id": group_id,
+            "queue_count": group["queue_count"],
+            "exclusive_queue_count": group["exclusive_queue_count"],
+            "shared_queue_count": group["shared_queue_count"],
+            "total_waiting_time_s": group["total_waiting_time_s"],
+            "queue_change_15s": group["queue_change_15s"],
+            "time_since_last_green_s": group["time_since_last_green_s"],
+        }
+
+    context = {
+        # Preserve the familiar current/next fields.
+        "current_group_id": current_id,
+        "next_group_id": next_id,
+        "current_queue_count": current["queue_count"],
+        "next_queue_count": next_group["queue_count"],
+        "current_total_waiting_time_s": current["total_waiting_time_s"],
+        "next_total_waiting_time_s": next_group["total_waiting_time_s"],
+        "keep_extension_s": observation["decision_interval_s"],
+        "switch_transition_s": observation["transition_to_next_s"],
+
+        # Exclusive/shared relative to ALL groups in this TLS.
+        "current_exclusive_queue_count": current["exclusive_queue_count"],
+        "current_shared_queue_count": current["shared_queue_count"],
+        "next_exclusive_queue_count": next_group["exclusive_queue_count"],
+        "next_shared_queue_count": next_group["shared_queue_count"],
+
+        # Pairwise overlap: each common lane is counted once.
+        "current_next_common_lane_ids": sorted(common_lanes),
+        "current_next_common_queue_count": queue_for(common_lanes),
+        "current_next_common_waiting_time_s": sum_lane_waiting_time(
+            lanes, sorted(common_lanes)
+        ),
+
+        "current_queue_change_15s": current["queue_change_15s"],
+        "next_queue_change_15s": next_group["queue_change_15s"],
+        "next_time_since_last_green_s": (
+            next_group["time_since_last_green_s"]
+        ),
+
+        # Groups reached AFTER the next group, in cyclic order.
+        "later_groups_in_cycle": [
+            summarize_group(group_id)
+            for group_id in upcoming[1:]
+        ],
+
+        "shared_demand_note": (
+            "Common-lane demand is already included in both current "
+            "and next group totals. Do not add it again. Exclusive "
+            "means associated with only one group across the entire "
+            "TLS. Lane overlap does not guarantee that the same "
+            "queued vehicles can move in both groups."
+        ),
+    }
+
+    return {"decision_context": context, **observation}

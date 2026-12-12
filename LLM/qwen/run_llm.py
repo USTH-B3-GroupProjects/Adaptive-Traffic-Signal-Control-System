@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "TraCI"))
 
@@ -19,9 +19,10 @@ from LLM.observation_builder import (
     QueueHistory,
     add_group_timing,
     add_control_context,
+    add_extended_decision_context,
 )
-from LLM.ollama_client import OllamaController
-
+from LLM.qwen.ollama_client import OllamaController
+from LLM.qwen.ollama_labeled_client import LabeledOllamaController
 
 def choose_with_fallback(controller, observation):
     started = time.perf_counter()
@@ -40,6 +41,32 @@ def choose_with_fallback(controller, observation):
             "error": str(exc),
         }
 
+def add_decision_context(observation):
+    # During transitions there is no active green group.
+    if observation["in_transition"] or observation["current_group"] is None:
+        return observation
+
+    groups = {
+        group["group_id"]: group
+        for group in observation["groups"]
+    }
+
+    current = groups[observation["current_group"]]
+    next_group = groups[observation["next_group"]]
+
+    context = {
+        "current_group_id": current["group_id"],
+        "next_group_id": next_group["group_id"],
+        "current_queue_count": current["queue_count"],
+        "next_queue_count": next_group["queue_count"],
+        "current_total_waiting_time_s": current["total_waiting_time_s"],
+        "next_total_waiting_time_s": next_group["total_waiting_time_s"],
+        "keep_extension_s": observation["decision_interval_s"],
+        "switch_transition_s": observation["transition_to_next_s"],
+    }
+
+    # Put the summary first; preserve all original observation fields.
+    return {"decision_context": context, **observation}
 
 def main():
     parser = argparse.ArgumentParser()
@@ -56,24 +83,63 @@ def main():
     )
     parser.add_argument("--seed", type=int, default=57)
     parser.add_argument("--duration", type=int, default=None)
+
+    parser.add_argument(
+        "--prompt",
+        default="prompts/traffic_signal/system.txt",
+        help="Prompt file, relative to the project root or absolute.",
+    )
+    parser.add_argument(
+        "--log-root",
+        default="LLM/qwen/logs",
+        help="Log directory, relative to the project root or absolute.",
+    )
+
+    parser.add_argument(
+        "--decision-context",
+        action="store_true",
+        help="Add a current/next-group summary to the observation.",
+    )
+
+    parser.add_argument(
+        "--action-labels",
+        choices=["original", "descriptive"],
+        default="original",
+    )
     args = parser.parse_args()
 
     if args.duration is not None and args.duration <= 0:
         parser.error("--duration must be positive")
 
+    if not args.decision_context:
+        observation_variant = "original"
+    elif args.map_name == "simple_intersection":
+        observation_variant = "decision_context_v1"
+    else:
+        observation_variant = "decision_context_multigroup_v1"
     config = MAP_CONFIGS[args.map_name]
 
-    llm = OllamaController(
-        ROOT / "prompts" / "traffic_signal" / "system.txt"
+    prompt_path = Path(args.prompt)
+    if not prompt_path.is_absolute():
+        prompt_path = ROOT / prompt_path
+
+    client_class = (
+        LabeledOllamaController
+        if args.action_labels == "descriptive"
+        else OllamaController
     )
+
+    client = client_class(prompt_path)
+
     prompt_hash = hashlib.sha256(
-        llm.system_prompt.encode("utf-8")
+        client.system_prompt.encode("utf-8")
     ).hexdigest()
 
-    log_dir = (
-        ROOT / "LLM" / "logs"
-        / args.map_name / f"seed{args.seed}"
-    )
+    log_root = Path(args.log_root)
+    if not log_root.is_absolute():
+        log_root = ROOT / log_root
+
+    log_dir = log_root / args.map_name / f"seed{args.seed}"
 
     filename = f"llm_{args.scenario}_seed{args.seed}"
 
@@ -137,7 +203,14 @@ def main():
                     observation, state, profiles, env.settings
                 )
 
-                decision = choose_with_fallback(llm, observation)
+                if args.decision_context:
+                    if args.map_name == "simple_intersection":
+                        observation = add_decision_context(observation)
+                    else:
+                        observation = add_extended_decision_context(
+                            observation, state
+                        )
+                decision = choose_with_fallback(client, observation)
 
                 actions[tls_id] = decision["action"]
                 counts[decision["source"]] += 1
@@ -161,8 +234,10 @@ def main():
                 "scenario": args.scenario,
                 "seed": args.seed,
                 "controller": "llm",
-                "model": llm.model,
+                "model": client.model,
+                "action_label_variant": args.action_labels,
                 "prompt_sha256": prompt_hash,
+                "observation_variant": observation_variant,
                 "simulation_time": state["simulation_time"],
                 "decision_interval": env.settings["decision_interval"],
                 "total_queue": sum(

@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "TraCI"))
 
@@ -33,7 +33,7 @@ from LLM.observation_builder import (
     add_group_timing,
     add_control_context,
 )
-from LLM.ollama_client import OllamaController
+from LLM.qwen.ollama_client import OllamaController
 
 def main():
     parser = argparse.ArgumentParser()
