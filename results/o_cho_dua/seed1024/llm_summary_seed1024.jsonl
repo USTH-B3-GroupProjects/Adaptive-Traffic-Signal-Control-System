@@ -1,0 +1,16 @@
+{"map": "o_cho_dua", "scenario": "low", "seed": 1024, "controller": "llm", "metric": "mean_queue", "value": 19.1125, "sample_count": 720, "first_sample_time": 0.0, "last_sample_time": 3595.0}
+{"map": "o_cho_dua", "scenario": "low", "seed": 1024, "controller": "llm", "metric": "max_queue", "value": 41, "sample_count": 720, "first_sample_time": 0.0, "last_sample_time": 3595.0}
+{"map": "o_cho_dua", "scenario": "low", "seed": 1024, "controller": "llm", "metric": "mean_total_waiting_time", "value": 832.8904166666666, "sample_count": 720, "first_sample_time": 0.0, "last_sample_time": 3595.0}
+{"map": "o_cho_dua", "scenario": "low", "seed": 1024, "controller": "llm", "metric": "max_total_waiting_time", "value": 2088.0, "sample_count": 720, "first_sample_time": 0.0, "last_sample_time": 3595.0}
+{"map": "o_cho_dua", "scenario": "medium", "seed": 1024, "controller": "llm", "metric": "mean_queue", "value": 42.227777777777774, "sample_count": 720, "first_sample_time": 0.0, "last_sample_time": 3595.0}
+{"map": "o_cho_dua", "scenario": "medium", "seed": 1024, "controller": "llm", "metric": "max_queue", "value": 88, "sample_count": 720, "first_sample_time": 0.0, "last_sample_time": 3595.0}
+{"map": "o_cho_dua", "scenario": "medium", "seed": 1024, "controller": "llm", "metric": "mean_total_waiting_time", "value": 2453.1202777777776, "sample_count": 720, "first_sample_time": 0.0, "last_sample_time": 3595.0}
+{"map": "o_cho_dua", "scenario": "medium", "seed": 1024, "controller": "llm", "metric": "max_total_waiting_time", "value": 6554.3, "sample_count": 720, "first_sample_time": 0.0, "last_sample_time": 3595.0}
+{"map": "o_cho_dua", "scenario": "high", "seed": 1024, "controller": "llm", "metric": "mean_queue", "value": 90.96944444444445, "sample_count": 720, "first_sample_time": 0.0, "last_sample_time": 3595.0}
+{"map": "o_cho_dua", "scenario": "high", "seed": 1024, "controller": "llm", "metric": "max_queue", "value": 175, "sample_count": 720, "first_sample_time": 0.0, "last_sample_time": 3595.0}
+{"map": "o_cho_dua", "scenario": "high", "seed": 1024, "controller": "llm", "metric": "mean_total_waiting_time", "value": 5519.075833333333, "sample_count": 720, "first_sample_time": 0.0, "last_sample_time": 3595.0}
+{"map": "o_cho_dua", "scenario": "high", "seed": 1024, "controller": "llm", "metric": "max_total_waiting_time", "value": 13294.3, "sample_count": 720, "first_sample_time": 0.0, "last_sample_time": 3595.0}
+{"map": "o_cho_dua", "scenario": "imbalance", "seed": 1024, "controller": "llm", "metric": "mean_queue", "value": 74.5111111111111, "sample_count": 2160, "first_sample_time": 0.0, "last_sample_time": 10795.0}
+{"map": "o_cho_dua", "scenario": "imbalance", "seed": 1024, "controller": "llm", "metric": "max_queue", "value": 166, "sample_count": 2160, "first_sample_time": 0.0, "last_sample_time": 10795.0}
+{"map": "o_cho_dua", "scenario": "imbalance", "seed": 1024, "controller": "llm", "metric": "mean_total_waiting_time", "value": 4590.3325, "sample_count": 2160, "first_sample_time": 0.0, "last_sample_time": 10795.0}
+{"map": "o_cho_dua", "scenario": "imbalance", "seed": 1024, "controller": "llm", "metric": "max_total_waiting_time", "value": 13475.9, "sample_count": 2160, "first_sample_time": 0.0, "last_sample_time": 10795.0}
